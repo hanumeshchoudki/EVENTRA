@@ -1,8 +1,17 @@
 """FastAPI application entry point."""
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+from app.api import auth
 from app.core.config import settings
+from app.core.errors import AppError
+
+
+def _readable(error: dict) -> str:
+    field = ".".join(str(p) for p in error.get("loc", []) if p not in ("body", "query", "path"))
+    return f"{field}: {error.get('msg')}" if field else str(error.get("msg"))
 
 
 def create_app() -> FastAPI:
@@ -15,10 +24,24 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    # Every error response has the same shape: {"detail": "<message>"}
+    @app.exception_handler(AppError)
+    async def app_error_handler(_: Request, exc: AppError):
+        headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.message}, headers=headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_handler(_: Request, exc: RequestValidationError):
+        errors = exc.errors()
+        message = _readable(errors[0]) if errors else "Invalid request"
+        safe = [{"field": _readable(e).split(":")[0], "message": e.get("msg")} for e in errors]
+        return JSONResponse(status_code=422, content={"detail": message, "errors": safe})
+
     @app.get("/api/health")
     def health():
         return {"status": "ok"}
 
+    app.include_router(auth.router)
     return app
 
 
