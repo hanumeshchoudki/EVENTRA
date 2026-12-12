@@ -29,6 +29,7 @@ from app.models.booking import Booking
 from app.models.event import Event
 from app.schemas.booking import BookingEvent, BookingOut
 
+STARTED_BOOKING_MSG = "This event has already started and can no longer be booked"
 _ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no look-alike characters (0/O, 1/I)
 
 
@@ -59,7 +60,7 @@ def book_tickets(db: Session, user_id: int, event_id: int, tickets: int) -> Book
         raise NotFound("Event not found")
     now = utc_now()
     if event.starts_at <= now:
-        raise BadRequest("This event has already started and can no longer be booked")
+        raise BadRequest(STARTED_BOOKING_MSG)
 
     # Atomic check-and-decrement (see module docstring).
     row = db.execute(
@@ -77,7 +78,7 @@ def book_tickets(db: Session, user_id: int, event_id: int, tickets: int) -> Book
         if fresh is None:
             raise NotFound("Event not found")
         if fresh.starts_at <= utc_now():
-            raise BadRequest("This event has already started and can no longer be booked")
+            raise BadRequest(STARTED_BOOKING_MSG)
         if fresh.seats_available == 0:
             raise Conflict("This event is sold out")
         raise Conflict(f"Only {fresh.seats_available} seat(s) left. Choose {fresh.seats_available} or fewer")
