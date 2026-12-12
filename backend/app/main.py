@@ -4,7 +4,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import auth, events
+from app.api import auth, bookings, events
 from app.core.config import settings
 from app.core.errors import AppError
 
@@ -43,6 +43,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(events.router)
+    app.include_router(bookings.router)
     return app
 
 
