@@ -44,3 +44,10 @@ def event_payload(**overrides):
     }
     data.update(overrides)
     return data
+
+
+def create_event(client, headers, **overrides):
+    """Create an event through the admin API and return its JSON."""
+    response = client.post("/api/events", json=event_payload(**overrides), headers=headers)
+    assert response.status_code == 201, response.text
+    return response.json()
