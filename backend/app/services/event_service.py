@@ -104,3 +104,39 @@ def delete_event(db: Session, event_id: int) -> None:
 
 def list_upcoming(db: Session) -> list[Event]:
     return list(db.scalars(select(Event).where(Event.starts_at > utc_now()).order_by(Event.starts_at, Event.id)))
+
+
+def search_events(
+    db: Session,
+    *,
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    start_date=None,
+    end_date=None,
+    min_price=None,
+    max_price=None,
+) -> list[Event]:
+    """Upcoming events matching ALL given filters (filters are optional)."""
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise BadRequest("min_price cannot be greater than max_price")
+    if start_date is not None and end_date is not None and start_date > end_date:
+        raise BadRequest("start_date cannot be after end_date")
+
+    query = select(Event).where(Event.starts_at > utc_now())
+    # autoescape=True makes '%' and '_' behave as plain characters.
+    if name and name.strip():
+        query = query.where(Event.name.icontains(name.strip(), autoescape=True))
+    if venue and venue.strip():
+        query = query.where(Event.venue.icontains(venue.strip(), autoescape=True))
+    if category:
+        query = query.where(Event.category == category)
+    if start_date is not None:
+        query = query.where(Event.starts_at >= start_date)
+    if end_date is not None:
+        query = query.where(Event.starts_at <= end_date)
+    if min_price is not None:
+        query = query.where(Event.price >= min_price)
+    if max_price is not None:
+        query = query.where(Event.price <= max_price)
+    return list(db.scalars(query.order_by(Event.starts_at, Event.id)))

@@ -1,9 +1,13 @@
-from fastapi import APIRouter, Depends, Response, status
+from decimal import Decimal
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Response, status
+from pydantic import AwareDatetime
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_admin
 from app.db.session import get_db
-from app.schemas.event import EventCreate, EventOut, EventUpdate
+from app.schemas.event import Category, EventCreate, EventOut, EventUpdate
 from app.services import event_service as svc
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -12,6 +16,25 @@ router = APIRouter(prefix="/api/events", tags=["events"])
 @router.get("", response_model=list[EventOut], dependencies=[Depends(get_current_user)])
 def list_events(db: Session = Depends(get_db)):
     return svc.to_out_many(db, svc.list_upcoming(db))
+
+
+# NOTE: /search must be declared before /{event_id} so "search" is not read as an id.
+@router.get("/search", response_model=list[EventOut], dependencies=[Depends(get_current_user)])
+def search_events(
+    db: Session = Depends(get_db),
+    name: Annotated[str | None, Query(max_length=150)] = None,
+    venue: Annotated[str | None, Query(max_length=150)] = None,
+    category: Category | None = None,
+    start_date: AwareDatetime | None = None,
+    end_date: AwareDatetime | None = None,
+    min_price: Annotated[Decimal | None, Query(ge=0)] = None,
+    max_price: Annotated[Decimal | None, Query(ge=0)] = None,
+):
+    events = svc.search_events(
+        db, name=name, venue=venue, category=category, start_date=start_date,
+        end_date=end_date, min_price=min_price, max_price=max_price,
+    )
+    return svc.to_out_many(db, events)
 
 
 @router.post("", response_model=EventOut, status_code=status.HTTP_201_CREATED,
