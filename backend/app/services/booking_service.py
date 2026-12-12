@@ -99,3 +99,37 @@ def list_user_bookings(db: Session, user_id: int) -> list[Booking]:
         .where(Booking.user_id == user_id)
         .order_by(Booking.booked_at.desc(), Booking.id.desc())
     ))
+
+
+def cancel_booking(db: Session, user_id: int, booking_id: int) -> Booking:
+    booking = db.scalar(select(Booking).options(joinedload(Booking.event)).where(Booking.id == booking_id))
+    if booking is None:
+        raise NotFound("Booking not found")
+    if booking.user_id != user_id:
+        raise Forbidden("You can only cancel your own bookings")
+    now = utc_now()
+    if booking.event.starts_at <= now:
+        raise BadRequest("This event has already started, so the booking can no longer be cancelled")
+
+    event_id, tickets = booking.event_id, booking.tickets
+    # Conditional update: only one caller can flip confirmed -> cancelled.
+    flipped = db.execute(
+        update(Booking)
+        .where(Booking.id == booking_id, Booking.status == "confirmed")
+        .values(status="cancelled", cancelled_at=now)
+        .returning(Booking.id)
+        .execution_options(synchronize_session=False)
+    ).first()
+    if flipped is None:
+        db.rollback()
+        raise Conflict("This booking is already cancelled")
+
+    # Same transaction: seats come back only if the flip above succeeded.
+    db.execute(
+        update(Event).where(Event.id == event_id)
+        .values(seats_available=Event.seats_available + tickets)
+        .execution_options(synchronize_session=False)
+    )
+    db.commit()
+    db.expire_all()
+    return db.scalar(select(Booking).options(joinedload(Booking.event)).where(Booking.id == booking_id))
