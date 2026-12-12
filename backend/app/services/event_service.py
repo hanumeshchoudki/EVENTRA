@@ -1,7 +1,7 @@
 """Event rules: unique codes, admin CRUD, upcoming list, search, add seats."""
 from collections.abc import Iterable
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -140,3 +140,21 @@ def search_events(
     if max_price is not None:
         query = query.where(Event.price <= max_price)
     return list(db.scalars(query.order_by(Event.starts_at, Event.id)))
+
+
+def add_seats(db: Session, event_id: int, seats: int) -> Event:
+    """Atomically add seats (seats = seats + n), so concurrent admin calls never lose updates."""
+    get_event(db, event_id)
+    row = db.execute(
+        update(Event)
+        .where(Event.id == event_id, Event.starts_at > utc_now())
+        .values(seats_available=Event.seats_available + seats)
+        .returning(Event.id)
+        .execution_options(synchronize_session=False)
+    ).first()
+    if row is None:
+        db.rollback()
+        raise BadRequest("This event has already started, so seats cannot be added")
+    db.commit()
+    db.expire_all()
+    return get_event(db, event_id)
