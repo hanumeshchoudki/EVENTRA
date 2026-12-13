@@ -271,3 +271,19 @@ Backend: any host that runs Python and PostgreSQL (for example Render): set the 
 to Vercel or Netlify with `VITE_API_URL` pointing at the backend, and add the frontend URL to `CORS_ORIGINS`.
 Use managed PostgreSQL or a persistent database volume in production. Event-photo uploads also need persistent
 shared storage because `backend/uploads/events` is local filesystem storage and may be lost on ephemeral hosts.
+
+### Render and Vercel deployment
+The repository includes [`render.yaml`](render.yaml) for the FastAPI service and PostgreSQL database, plus
+[`frontend/vercel.json`](frontend/vercel.json) for frontend SPA routing.
+
+1. Push this repository to GitHub, open Render, and choose **New > Blueprint**. Select the repository and approve
+   `eventra-db` plus `eventra-api`.
+2. Set `CORS_ORIGINS` on `eventra-api` to the Vercel URL, for example
+   `https://eventra.vercel.app`; add it again if you use a custom domain.
+3. Render runs `alembic upgrade head` and seeds demo data during every build. Change the generated admin password
+   after the first deployment and keep `JWT_SECRET` private.
+4. Import the `frontend` directory as a Vercel project. Set the Vercel root directory to `frontend`,
+   framework preset to Vite, and add `VITE_API_URL=https://<render-service>.onrender.com/api`.
+5. Set `VITE_PUBLIC_APP_URL=https://<vercel-domain>` if QR codes must use a deployed public origin. Redeploy the
+   frontend after changing build-time Vite variables.
+6. Add the final Vercel origin to Render's `CORS_ORIGINS`, then deploy/restart the backend.
