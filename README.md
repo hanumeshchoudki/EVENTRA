@@ -266,6 +266,12 @@ decisions, and validation steps.
 - Rate limiting is not implemented.
 
 ## Deployment (optional)
+Deployed public URLs:
+
+- Frontend: https://eventra-fullstack.vercel.app
+- Backend: https://eventra-619u.onrender.com
+- Health check: https://eventra-619u.onrender.com/api/health
+
 Backend: any host that runs Python and PostgreSQL (for example Render): set the env vars above, run
 `alembic upgrade head`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Frontend: `npm run build`, deploy `dist/`
 to Vercel or Netlify with `VITE_API_URL` pointing at the backend, and add the frontend URL to `CORS_ORIGINS`.

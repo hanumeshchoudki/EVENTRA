@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-only-secret-change-me"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 120
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://eventra-iota-one.vercel.app"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://eventra-iota-one.vercel.app,https://eventra-fullstack.vercel.app"
     admin_email: str = "admin@eventra.dev"
     admin_password: str = "Admin@12345"
 
