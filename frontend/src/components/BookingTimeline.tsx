@@ -13,9 +13,9 @@ export function BookingTimeline({ booking }: { booking: Booking }) {
       {steps.map((s) => (
         <li key={s.label} className="flex items-start gap-3">
           {s.ok ? (
-            <CheckCircle2 className="mt-0.5 text-emerald-300" size={20} aria-hidden />
+            <CheckCircle2 className="mt-0.5 text-green-700" size={20} aria-hidden />
           ) : (
-            <XCircle className="mt-0.5 text-red-300" size={20} aria-hidden />
+            <XCircle className="mt-0.5 text-red-700" size={20} aria-hidden />
           )}
           <div>
             <p className="font-medium">{s.label}</p>

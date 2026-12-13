@@ -28,6 +28,8 @@ class Event(Base):
     venue: Mapped[str] = mapped_column(String(150))
     category: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
+    image_credit: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    image_source: Mapped[str | None] = mapped_column(String(500), nullable=True)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     seats_available: Mapped[int]

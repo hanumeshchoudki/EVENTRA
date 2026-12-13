@@ -8,7 +8,7 @@ import os
 
 os.environ["DATABASE_URL"] = os.getenv(
     "TEST_DATABASE_URL",
-    "postgresql+psycopg://eventra:eventra@localhost:5432/eventra_test",
+    "postgresql+psycopg://eventra:eventra@localhost:5433/eventra_test",
 )
 
 import pytest  # noqa: E402

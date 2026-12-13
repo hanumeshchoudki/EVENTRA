@@ -11,11 +11,12 @@ import MyBookings from "./pages/MyBookings";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
 import TicketPage from "./pages/TicketPage";
+import TicketVerification from "./pages/TicketVerification";
 
 export default function App() {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-violet-500 focus:px-4 focus:py-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-black focus:px-4 focus:py-2">
         Skip to content
       </a>
       <Navbar />
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/verify/:token" element={<TicketVerification />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/events" element={<Events />} />
             <Route path="/events/:id" element={<EventDetail />} />

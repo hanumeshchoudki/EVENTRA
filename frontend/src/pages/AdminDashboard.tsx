@@ -1,7 +1,7 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { getErrorMessage } from "../api/client";
+import { assetUrl, getErrorMessage } from "../api/client";
 import { adminApi, eventsApi } from "../api/services";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EMPTY_FILTERS } from "../components/FilterBar";
@@ -9,13 +9,14 @@ import { Modal } from "../components/Modal";
 import { EmptyState, ErrorState, Spinner } from "../components/StateViews";
 import { useToast } from "../context/ToastContext";
 import type { AdminStats, EventItem } from "../types";
+import { eventFallbackImage } from "../utils/categoryImages";
 import { formatDateTime, formatPrice } from "../utils/format";
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="card p-5">
-      <p className="text-sm text-mute">{label}</p>
-      <p className="mt-1 font-display text-3xl font-extrabold">{value}</p>
+    <div className="card min-w-0 p-4 sm:p-5">
+      <p className="min-h-10 text-sm leading-5 text-mute">{label}</p>
+      <p className="mt-2 break-words font-display text-2xl font-extrabold leading-tight sm:text-3xl">{value}</p>
     </div>
   );
 }
@@ -47,13 +48,13 @@ function AddSeatsDialog({ event, onClose, onDone }: { event: EventItem; onClose:
   return (
     <Modal title={`Add seats: ${event.name}`} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-mute">Currently {event.seats_available} seats available.</p>
+        <p className="text-sm text-gray-600">Currently {event.seats_available} seats available.</p>
         <div>
           <label htmlFor="seats" className="label">Seats to add</label>
           <input id="seats" type="number" min={1} step={1} className="input" value={value} onChange={(e) => setValue(e.target.value)} />
-          {!valid && <p className="mt-1.5 text-xs text-red-300">Enter a whole number of 1 or more.</p>}
+          {!valid && <p className="mt-1.5 text-xs text-red-700">Enter a whole number of 1 or more.</p>}
         </div>
-        {error && <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</p>}
+        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <button type="submit" className="btn-primary w-full" disabled={!valid || busy}>{busy ? "Adding..." : "Add seats"}</button>
       </form>
     </Modal>
@@ -106,16 +107,18 @@ export default function AdminDashboard() {
   const t = stats.totals;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6">
+    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-7xl space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="mb-2 text-sm font-medium text-gray-600">Event operations</p>
           <h1 className="text-3xl font-extrabold sm:text-4xl">Admin dashboard</h1>
-          <p className="mt-2 text-mute">Figures come straight from confirmed bookings.</p>
+          <p className="mt-2 text-gray-600">Manage events and review booking totals.</p>
         </div>
         <Link to="/admin/events/new" className="btn-primary"><Plus size={16} aria-hidden /> New event</Link>
       </div>
 
-      <section aria-label="Totals" className="grid grid-cols-2 gap-4 lg:grid-cols-6">
+      <section aria-label="Booking and event totals" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Events" value={t.events} />
         <StatCard label="Confirmed bookings" value={t.confirmed_bookings} />
         <StatCard label="Cancelled bookings" value={t.cancelled_bookings} />
@@ -132,23 +135,36 @@ export default function AdminDashboard() {
         ) : (
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[56rem] text-left text-sm">
-              <thead className="border-b border-navy-700 text-mute">
+              <caption className="sr-only">Upcoming events, seating, sales, and event actions</caption>
+              <thead className="border-b border-gray-200 bg-gray-100 text-gray-600">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Event</th>
-                  <th className="px-4 py-3 font-medium">Starts</th>
-                  <th className="px-4 py-3 font-medium">Price</th>
-                  <th className="px-4 py-3 font-medium">Seats left</th>
-                  <th className="px-4 py-3 font-medium">Sold</th>
-                  <th className="px-4 py-3 font-medium">Revenue</th>
-                  <th className="px-4 py-3 text-right font-medium">Actions</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Event</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Starts</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Price</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Seats left</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Sold</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Revenue</th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {events.map((e) => (
-                  <tr key={e.id} className="border-b border-navy-700/60 last:border-0">
+                  <tr key={e.id} className="border-b border-gray-200 transition-colors last:border-0 hover:bg-gray-50">
                     <td className="px-4 py-3">
-                      <div className="font-semibold">{e.name}</div>
-                      <div className="text-xs text-mute">{e.code} · {e.venue}</div>
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={assetUrl(e.image_url) ?? eventFallbackImage(e.code, e.category)}
+                          alt=""
+                          width={1200}
+                          height={800}
+                          loading="lazy"
+                          className="h-11 w-11 shrink-0 rounded-lg object-cover"
+                        />
+                        <div>
+                          <div className="font-semibold">{e.name}</div>
+                          <div className="text-xs text-gray-600">{e.code} · {e.venue}</div>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3">{formatDateTime(e.starts_at)}</td>
                     <td className="px-4 py-3">{formatPrice(e.price)}</td>
@@ -181,6 +197,7 @@ export default function AdminDashboard() {
         <ConfirmDialog title="Delete this event?" message={`${toDelete.name} will be removed. Events with confirmed bookings can't be deleted.`}
                        confirmLabel="Delete event" busy={busy} onConfirm={() => void confirmDelete()} onClose={() => setToDelete(null)} />
       )}
+      </div>
     </div>
   );
 }

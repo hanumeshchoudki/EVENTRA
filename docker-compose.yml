@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: eventra
       POSTGRES_DB: eventra
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - eventra_pgdata:/var/lib/postgresql/data
       - ./backend/db-init:/docker-entrypoint-initdb.d

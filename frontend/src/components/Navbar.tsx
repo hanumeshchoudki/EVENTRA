@@ -1,10 +1,14 @@
-import { LogOut, Menu, Ticket, X } from "lucide-react";
+import { LogOut, Menu, TicketCheck, X } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isActive ? "bg-violet-500/20 text-violet-200" : "text-mute hover:text-ink"}`;
+  `rounded-none border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+    isActive
+      ? "border-black text-black"
+      : "border-transparent text-gray-600 hover:border-gray-200 hover:text-black"
+  }`;
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -21,13 +25,13 @@ export function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-navy-700 bg-navy-950/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white print:hidden">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link to={user ? "/events" : "/"} className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-500">
-            <Ticket size={18} aria-hidden />
+        <Link to={user ? "/events" : "/"} className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-black">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-black">
+            <TicketCheck size={19} className="text-white" aria-hidden />
           </span>
-          EVENTRA
+          <span className="tracking-[0.08em]">EVENTRA</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">{links}</div>
@@ -48,14 +52,14 @@ export function Navbar() {
           )}
         </div>
 
-        <button type="button" className="rounded-lg p-2 md:hidden" aria-expanded={open} aria-controls="mobile-menu"
+        <button type="button" className="grid h-11 w-11 place-items-center rounded-lg text-black transition-colors hover:bg-gray-100 md:hidden" aria-expanded={open} aria-controls="mobile-menu"
                 aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
           {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
         </button>
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="space-y-1 border-t border-navy-700 px-4 py-3 md:hidden">
+        <div id="mobile-menu" className="space-y-1 border-t border-gray-200 px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1">{links}</div>
           <div className="flex gap-2 pt-2">
             {user ? (

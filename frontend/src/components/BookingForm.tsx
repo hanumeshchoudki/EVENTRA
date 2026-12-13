@@ -61,18 +61,18 @@ export function BookingForm({ event, onBooked, onStale }: Props) {
         >
           <Plus size={18} aria-hidden />
         </button>
-        <span className="text-xs text-mute">{event.seats_available} available</span>
+        <span className="text-xs text-gray-600">{event.seats_available} available</span>
       </div>
 
-      <dl className="my-5 flex items-center justify-between border-t border-navy-700 pt-4 text-sm">
-        <dt className="text-mute">
+      <dl className="my-5 flex items-center justify-between border-t border-gray-200 pt-4 text-sm">
+        <dt className="text-gray-700">
           {quantity} x {formatPrice(event.price)}
         </dt>
         <dd className="font-display text-2xl font-bold">{formatPrice(event.price * quantity)}</dd>
       </dl>
 
       {error && (
-        <p role="alert" className="mb-3 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="mb-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </p>
       )}

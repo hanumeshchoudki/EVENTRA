@@ -4,43 +4,40 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
-    @apply bg-navy-950 font-body text-ink antialiased;
-    background-image: radial-gradient(60rem 30rem at 85% -10%, rgba(139, 92, 246, 0.18), transparent 60%),
-      radial-gradient(40rem 24rem at -10% 10%, rgba(47, 60, 117, 0.35), transparent 60%);
-    background-attachment: fixed;
+    @apply bg-white font-body text-black antialiased;
   }
   h1, h2, h3 {
     @apply font-display tracking-tight;
   }
   :focus-visible {
-    @apply outline-none ring-2 ring-violet-400 ring-offset-2 ring-offset-navy-950;
+    @apply outline-none ring-2 ring-black ring-offset-2 ring-offset-white;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-violet-500 text-white hover:bg-violet-600 disabled:hover:bg-violet-500;
+    @apply btn bg-black text-white hover:bg-[#27272A] disabled:hover:bg-black;
   }
   .btn-ghost {
-    @apply btn border border-navy-600 bg-navy-800/60 text-ink hover:bg-navy-700;
+    @apply btn border border-black bg-white text-black hover:bg-gray-100;
   }
   .btn-danger {
-    @apply btn border border-red-400/40 bg-red-500/10 text-red-200 hover:bg-red-500/20;
+    @apply btn border border-red-300 bg-red-50 text-red-700 hover:bg-red-100;
   }
   .input {
-    @apply w-full rounded-xl border border-navy-600 bg-navy-900 px-3.5 py-2.5 text-sm text-ink placeholder:text-mute/70 focus:border-violet-400;
+    @apply w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-gray-600 focus:border-black;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium text-ink;
+    @apply mb-1.5 block text-sm font-medium text-black;
   }
   .card {
-    @apply rounded-2xl border border-navy-700 bg-navy-800/70;
+    @apply rounded-xl border border-gray-200 bg-white;
   }
 }
 
@@ -50,6 +47,18 @@
   to { opacity: 1; transform: translateY(0) rotate(-3deg); }
 }
 .ticket-settle { animation: ticket-settle 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@media print {
+  body {
+    background: white !important;
+  }
+  .print-ticket {
+    break-inside: avoid;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

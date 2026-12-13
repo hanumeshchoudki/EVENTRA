@@ -1,18 +1,46 @@
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import AwareDatetime
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_admin
+from app.core.errors import BadRequest
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.booking import BookingOut, BookRequest
-from app.schemas.event import AddSeatsRequest, Category, EventCreate, EventOut, EventUpdate
+from app.schemas.event import AddSeatsRequest, Category, EventCreate, EventImageOut, EventOut, EventUpdate
 from app.services import booking_service, event_service as svc
+from app.services import event_images
 
 router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+async def _read_event_image(request: Request) -> tuple[str, bytes]:
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type not in {"image/webp", "image/jpeg"}:
+        raise HTTPException(status_code=415, detail="Upload a WebP or JPEG photo.")
+
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > event_images.MAX_IMAGE_BYTES:
+                raise HTTPException(status_code=413, detail="Event photos must be smaller than 250 KB.")
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="Invalid Content-Length header.") from exc
+
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > event_images.MAX_IMAGE_BYTES:
+            raise HTTPException(status_code=413, detail="Event photos must be smaller than 250 KB.")
+        chunks.append(chunk)
+    if not chunks:
+        raise HTTPException(status_code=400, detail="The uploaded photo is empty.")
+    return content_type, b"".join(chunks)
 
 
 @router.get("", response_model=list[EventOut], dependencies=[Depends(get_current_user)])
@@ -48,6 +76,32 @@ def create_event(data: EventCreate, db: Session = Depends(get_db)):
 @router.get("/{event_id}", response_model=EventOut, dependencies=[Depends(get_current_user)])
 def get_event(event_id: int, db: Session = Depends(get_db)):
     return svc.to_out_many(db, [svc.get_event(db, event_id)])[0]
+
+
+@router.get("/{event_id}/image")
+def get_event_image(event_id: int, db: Session = Depends(get_db)):
+    svc.get_event(db, event_id)
+    path = event_images.image_path(event_id)
+    if path is None:
+        raise HTTPException(status_code=404, detail="This event does not have a custom photo.")
+    return FileResponse(
+        path,
+        media_type="image/webp" if path.suffix == ".webp" else "image/jpeg",
+        headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.put("/{event_id}/image", response_model=EventImageOut, dependencies=[Depends(require_admin)])
+async def upload_event_image(event_id: int, request: Request, db: Session = Depends(get_db)):
+    event = svc.get_event(db, event_id)
+    if not event.image_credit or not event.image_source:
+        raise HTTPException(status_code=400, detail="Add the photographer credit and source link before uploading.")
+    content_type, data = await _read_event_image(request)
+    try:
+        event_images.save_image(event_id, content_type, data)
+    except BadRequest as exc:
+        raise HTTPException(status_code=400, detail=exc.message) from exc
+    return EventImageOut(image_url=event_images.image_url(event_id))
 
 
 @router.put("/{event_id}", response_model=EventOut, dependencies=[Depends(require_admin)])

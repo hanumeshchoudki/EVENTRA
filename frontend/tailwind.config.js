@@ -4,16 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: { 950: "#0A0F24", 900: "#0E1530", 800: "#151E42", 700: "#212C5C", 600: "#2F3C75" },
-        violet: { 300: "#C4B5FD", 400: "#A78BFA", 500: "#8B5CF6", 600: "#7C3AED" },
-        ink: "#E8EAF6",
-        mute: "#98A2C8",
+        white: "#FFFFFF",
+        black: "#000000",
+        gray: {
+          50: "#FAFAFA",
+          100: "#F4F4F5",
+          200: "#E4E4E7",
+          500: "#71717A",
+          600: "#52525B",
+          700: "#3F3F46",
+          900: "#18181B",
+        },
+        ink: "#000000",
+        mute: "#52525B",
       },
       fontFamily: {
         display: ['"Bricolage Grotesque"', "ui-sans-serif", "system-ui", "sans-serif"],
         body: ["Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
       },
-      boxShadow: { glow: "0 10px 40px -10px rgba(139,92,246,0.45)" },
     },
   },
   plugins: [],

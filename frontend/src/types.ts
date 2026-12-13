@@ -16,6 +16,9 @@ export interface EventItem {
   venue: string;
   category: Category;
   description: string;
+  image_url: string | null;
+  image_credit: string | null;
+  image_source: string | null;
   starts_at: string;
   price: number;
   seats_available: number;
@@ -32,6 +35,8 @@ export interface EventInput {
   starts_at: string;
   price: number;
   seats_available: number;
+  image_credit?: string;
+  image_source?: string;
 }
 
 export interface BookingEvent {
@@ -41,6 +46,7 @@ export interface BookingEvent {
   venue: string;
   category: Category;
   starts_at: string;
+  image_url: string | null;
 }
 
 export interface Booking {
@@ -54,6 +60,7 @@ export interface Booking {
   booked_at: string;
   cancelled_at: string | null;
   can_cancel: boolean;
+  verification_token: string;
 }
 
 export interface SearchFilters {

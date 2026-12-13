@@ -1,20 +1,28 @@
-import { Drama, Laugh, Music, Presentation, Trophy, Wrench, type LucideIcon } from "lucide-react";
 import type { Category } from "../types";
+import { eventFallbackImage } from "../utils/categoryImages";
 
-const ART: Record<Category, { gradient: string; Icon: LucideIcon }> = {
-  concert: { gradient: "from-violet-600 via-indigo-700 to-navy-800", Icon: Music },
-  conference: { gradient: "from-sky-600 via-indigo-700 to-navy-800", Icon: Presentation },
-  sports: { gradient: "from-emerald-600 via-teal-700 to-navy-800", Icon: Trophy },
-  theatre: { gradient: "from-rose-600 via-purple-700 to-navy-800", Icon: Drama },
-  comedy: { gradient: "from-amber-500 via-orange-700 to-navy-800", Icon: Laugh },
-  workshop: { gradient: "from-cyan-600 via-blue-700 to-navy-800", Icon: Wrench },
-};
-
-export function CategoryArt({ category, className = "h-36" }: { category: Category; className?: string }) {
-  const { gradient, Icon } = ART[category];
+export function CategoryArt({
+  category,
+  eventCode,
+  className = "aspect-video",
+  imageUrl,
+}: {
+  category: Category;
+  eventCode?: string;
+  className?: string;
+  imageUrl?: string | null;
+}) {
   return (
-    <div className={`relative overflow-hidden bg-gradient-to-br ${gradient} ${className}`} aria-hidden>
-      <Icon className="absolute -bottom-4 -right-3 text-white/20" size={120} strokeWidth={1.25} />
+    <div className={`relative isolate overflow-hidden bg-gray-200 ${className}`} aria-hidden="true">
+      <img
+        src={imageUrl ?? eventFallbackImage(eventCode ?? "", category)}
+        alt=""
+        width={1200}
+        height={800}
+        loading="lazy"
+        onError={(event) => { event.currentTarget.style.display = "none"; }}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
     </div>
   );
 }

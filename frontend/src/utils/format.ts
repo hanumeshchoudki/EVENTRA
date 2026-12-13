@@ -15,6 +15,20 @@ export function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 }
 
+export function formatStartsIn(iso: string, now: Date = new Date()): string {
+  const remainingMs = new Date(iso).getTime() - now.getTime();
+  if (remainingMs <= 0) return "Started";
+
+  const days = Math.floor(remainingMs / 86_400_000);
+  if (days > 0) return `Starts in ${days} day${days === 1 ? "" : "s"}`;
+
+  const hours = Math.floor(remainingMs / 3_600_000);
+  if (hours > 0) return `Starts in ${hours} hour${hours === 1 ? "" : "s"}`;
+
+  const minutes = Math.max(1, Math.floor(remainingMs / 60_000));
+  return `Starts in ${minutes} minute${minutes === 1 ? "" : "s"}`;
+}
+
 export function formatDay(iso: string): { day: string; month: string } {
   const d = new Date(iso);
   return {

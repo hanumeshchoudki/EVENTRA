@@ -10,6 +10,7 @@ from app.core.timeutils import utc_now
 from app.models.booking import Booking
 from app.models.event import Event
 from app.schemas.event import EventCreate, EventOut, EventUpdate
+from app.services.event_images import delete_image, image_url
 
 
 def tickets_sold(db: Session, event_ids: Iterable[int]) -> dict[int, int]:
@@ -29,6 +30,7 @@ def to_out(event: Event, sold: int) -> EventOut:
     return EventOut(
         id=event.id, code=event.code, name=event.name, venue=event.venue,
         category=event.category, description=event.description or "",
+        image_url=image_url(event.id), image_credit=event.image_credit, image_source=event.image_source,
         starts_at=event.starts_at, price=float(event.price),
         seats_available=event.seats_available, tickets_sold=sold,
         has_started=event.starts_at <= utc_now(),
@@ -73,7 +75,10 @@ def _commit(db: Session, event: Event, code: str) -> Event:
 def create_event(db: Session, data: EventCreate) -> Event:
     _ensure_code_free(db, data.code)
     _ensure_future(data.starts_at)
-    event = Event(**data.model_dump())
+    values = data.model_dump()
+    if values["image_source"] is not None:
+        values["image_source"] = str(values["image_source"])
+    event = Event(**values)
     db.add(event)
     return _commit(db, event, data.code)
 
@@ -81,6 +86,8 @@ def create_event(db: Session, data: EventCreate) -> Event:
 def update_event(db: Session, event_id: int, data: EventUpdate) -> Event:
     event = get_event(db, event_id)
     changes = data.model_dump(exclude_unset=True)
+    if changes.get("image_source") is not None:
+        changes["image_source"] = str(changes["image_source"])
     if "code" in changes:
         _ensure_code_free(db, changes["code"], exclude_id=event.id)
     if "starts_at" in changes:
@@ -100,6 +107,7 @@ def delete_event(db: Session, event_id: int) -> None:
         raise Conflict("This event has confirmed bookings. Ask attendees to cancel first.")
     db.delete(event)
     db.commit()
+    delete_image(event_id)
 
 
 def list_upcoming(db: Session) -> list[Event]:

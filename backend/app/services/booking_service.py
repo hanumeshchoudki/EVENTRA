@@ -28,6 +28,8 @@ from app.core.timeutils import utc_now
 from app.models.booking import Booking
 from app.models.event import Event
 from app.schemas.booking import BookingEvent, BookingOut
+from app.services.event_images import image_url
+from app.services.ticket_verification import issue_token
 
 STARTED_BOOKING_MSG = "This event has already started and can no longer be booked"
 _ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no look-alike characters (0/O, 1/I)
@@ -46,11 +48,11 @@ def to_out(booking: Booking) -> BookingOut:
     return BookingOut(
         id=booking.id, reference=booking.reference,
         event=BookingEvent(id=event.id, code=event.code, name=event.name, venue=event.venue,
-                           category=event.category, starts_at=event.starts_at),
+                           category=event.category, starts_at=event.starts_at, image_url=image_url(event.id)),
         tickets=booking.tickets, unit_price=float(booking.unit_price),
         total_price=float(booking.total_price), status=booking.status,
         booked_at=booking.booked_at, cancelled_at=booking.cancelled_at,
-        can_cancel=can_cancel(booking),
+        can_cancel=can_cancel(booking), verification_token=issue_token(booking.id, booking.reference),
     )
 
 

@@ -1,73 +1,142 @@
+import { ArrowRight, CalendarDays, Search, TicketCheck } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Scale, ShieldCheck, Undo2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import type { Category } from "../types";
+import { CATEGORY_IMAGES } from "../utils/categoryImages";
 
-const POINTS = [
-  { Icon: ShieldCheck, title: "Never oversold", text: "Seats are reserved in one atomic database step, so two people can't take the same last seat." },
-  { Icon: Scale, title: "The price you see is the price you pay", text: "Your price is locked when you book. Later price changes never touch your booking." },
-  { Icon: Undo2, title: "Cancel until it starts", text: "Plans change. Cancel any time before the event begins and the seats go straight back on sale." },
+const CATEGORY_TILES: { category: Category; label: string }[] = [
+  { category: "concert", label: "Concerts" },
+  { category: "conference", label: "Conferences" },
+  { category: "sports", label: "Sports" },
+  { category: "theatre", label: "Theatre" },
+  { category: "comedy", label: "Comedy" },
+  { category: "workshop", label: "Workshops" },
+];
+
+const STEPS = [
+  { Icon: Search, title: "Find", text: "Explore upcoming events by category, name, venue, or date." },
+  { Icon: TicketCheck, title: "Book", text: "Choose your ticket count and confirm your booking securely." },
+  { Icon: CalendarDays, title: "Enjoy", text: "Find your digital ticket in My Bookings when it is time to go." },
 ];
 
 export default function Landing() {
   const { user } = useAuth();
+
   return (
     <>
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
-        <div>
-          <p className="mb-4 text-sm font-medium text-violet-300">Discover. Book. Experience.</p>
-          <h1 className="text-5xl font-extrabold leading-[1.05] sm:text-6xl">Find the night worth leaving home for.</h1>
-          <p className="mt-6 max-w-lg text-lg text-mute">
-            Browse concerts, conferences, matches and plays. Pick your seats count, book in seconds, and keep your
-            digital ticket in one place.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {user ? (
-              <Link to="/events" className="btn-primary px-6 py-3 text-base">Browse events</Link>
-            ) : (
-              <>
-                <Link to="/register" className="btn-primary px-6 py-3 text-base">Create free account</Link>
-                <Link to="/login" className="btn-ghost px-6 py-3 text-base">Log in</Link>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Illustration of a ticket: sample text only, no real data or statistics. */}
-        <div className="mx-auto w-full max-w-md" aria-hidden>
-          <div className="ticket-settle overflow-hidden rounded-3xl border border-navy-600 bg-navy-800 shadow-glow">
-            <div className="bg-gradient-to-br from-violet-600 via-indigo-700 to-navy-800 p-6">
-              <p className="text-sm text-violet-100">Sample ticket</p>
-              <p className="mt-10 font-display text-3xl font-extrabold">Your next favourite night</p>
-            </div>
-            <div className="relative flex items-center justify-between border-t-2 border-dashed border-navy-600 p-6">
-              <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-navy-950" />
-              <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-navy-950" />
-              <div>
-                <p className="text-xs text-mute">Reference</p>
-                <p className="font-display text-lg font-bold tracking-wider">EVT-XXXXXXXX</p>
-              </div>
-              <div className="flex h-10 items-end gap-[3px]">
-                {[18, 32, 22, 38, 16, 30, 24, 36, 20, 28, 34, 18].map((h, i) => (
-                  <span key={i} className="w-[3px] rounded-sm bg-violet-300" style={{ height: h }} />
-                ))}
-              </div>
+      <section
+        className="relative isolate flex min-h-[520px] items-center overflow-hidden bg-black before:absolute before:inset-0 before:bg-black/55 sm:min-h-[600px] lg:min-h-[660px]"
+        style={{
+          backgroundImage: "url('/images/landing-hero.webp')",
+          backgroundPosition: "center 55%",
+          backgroundSize: "cover",
+        }}
+      >
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
+          <div className="max-w-3xl">
+            <p className="mb-5 text-sm font-semibold text-white/90">Discover. Book. Experience.</p>
+            <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.02] text-white sm:text-6xl lg:text-6xl">
+              Make room for a night worth remembering.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">
+              From live music to a night at the theatre, find the events you want to be part of.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              {user ? (
+                <>
+                  <Link to="/events" className="btn border border-white bg-white px-6 py-3 text-base text-black hover:bg-gray-100">
+                    Browse events <ArrowRight size={18} aria-hidden />
+                  </Link>
+                  <Link to="/bookings" className="btn border border-white bg-transparent px-6 py-3 text-base text-white hover:bg-white/10 focus-visible:ring-white focus-visible:ring-offset-black">
+                    My bookings
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link to="/register" className="btn border border-white bg-white px-6 py-3 text-base text-black hover:bg-gray-100">
+                    Create an account <ArrowRight size={18} aria-hidden />
+                  </Link>
+                  <Link to="/login" className="btn border border-white bg-transparent px-6 py-3 text-base text-white hover:bg-white/10 focus-visible:ring-white focus-visible:ring-offset-black">
+                    Log in
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
-        <h2 className="mb-8 text-2xl font-bold sm:text-3xl">Built so booking just works</h2>
-        <div className="grid gap-5 md:grid-cols-3">
-          {POINTS.map(({ Icon, title, text }) => (
-            <div key={title} className="card p-6">
-              <Icon className="mb-4 text-violet-300" size={26} aria-hidden />
-              <h3 className="mb-2 text-lg font-bold">{title}</h3>
-              <p className="text-sm leading-relaxed text-mute">{text}</p>
-            </div>
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20" aria-labelledby="categories-heading">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-sm font-medium text-gray-700">Find your kind of night</p>
+            <h2 id="categories-heading" className="text-3xl font-bold sm:text-4xl">Browse by category</h2>
+          </div>
+          <Link to="/events" className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-semibold text-gray-700 hover:text-gray-700">
+            See all events <ArrowRight size={16} aria-hidden />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+          {CATEGORY_TILES.map(({ category, label }) => (
+            <Link
+              key={category}
+              to="/events"
+              aria-label={`Browse ${label.toLowerCase()} events`}
+              className="group relative isolate aspect-video overflow-hidden rounded-2xl bg-gray-200 ring-1 ring-gray-200 transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-none"
+            >
+              <img
+                src={CATEGORY_IMAGES[category].src}
+                alt=""
+                width="1200"
+                height="800"
+                loading="lazy"
+                onError={(event) => { event.currentTarget.style.display = "none"; }}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <span aria-hidden="true" className="absolute inset-0 bg-black/60" />
+              <span className="absolute inset-x-3 bottom-3 font-display text-lg font-bold text-white sm:inset-x-4 sm:bottom-4 sm:text-xl">
+                {label}
+              </span>
+            </Link>
           ))}
         </div>
       </section>
+
+      <section className="border-y border-gray-200 bg-gray-50" aria-labelledby="how-heading">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+          <p className="mb-2 text-sm font-medium text-gray-700">A simple way to make plans</p>
+          <h2 id="how-heading" className="text-3xl font-bold sm:text-4xl">How it works</h2>
+          <div className="mt-9 grid gap-4 md:grid-cols-3">
+            {STEPS.map(({ Icon, title, text }, index) => (
+              <article key={title} className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-7">
+                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
+                  <Icon size={22} aria-hidden />
+                </div>
+                <p className="mb-2 text-sm font-semibold text-gray-600">Step {index + 1}</p>
+                <h3 className="mb-2 text-xl font-bold">{title}</h3>
+                <p className="max-w-sm text-sm leading-relaxed text-gray-700">{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-black text-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1fr_auto_auto] md:gap-16">
+          <div>
+            <Link to="/" className="font-display font-bold text-white">EVENTRA</Link>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-300">Find something worth looking forward to.</p>
+          </div>
+          <div>
+            <h2 className="mb-3 text-sm font-semibold">Explore</h2>
+            <Link to="/events" className="rounded py-1 text-sm text-gray-300 hover:text-white focus-visible:ring-white focus-visible:ring-offset-black">Events</Link>
+          </div>
+          <div>
+            <h2 className="mb-3 text-sm font-semibold">Your account</h2>
+            <Link to="/login" className="rounded py-1 text-sm text-gray-300 hover:text-white focus-visible:ring-white focus-visible:ring-offset-black">Log in</Link>
+          </div>
+        </div>
+      </footer>
     </>
   );
 }

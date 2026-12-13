@@ -32,6 +32,10 @@ export const eventsApi = {
   get: (id: number) => api.get<EventItem>(`/events/${id}`).then((r) => r.data),
   create: (data: EventInput) => api.post<EventItem>("/events", data).then((r) => r.data),
   update: (id: number, data: Partial<EventInput>) => api.put<EventItem>(`/events/${id}`, data).then((r) => r.data),
+  uploadImage: (id: number, image: File) =>
+    api.put<{ image_url: string }>(`/events/${id}/image`, image, {
+      headers: { "Content-Type": image.type },
+    }).then((r) => r.data),
   remove: (id: number) => api.delete(`/events/${id}`).then(() => undefined),
   addSeats: (id: number, seats: number) =>
     api.post<EventItem>(`/events/${id}/add-seats`, { seats }).then((r) => r.data),
@@ -41,7 +45,16 @@ export const eventsApi = {
 export const bookingsApi = {
   mine: () => api.get<Booking[]>("/bookings/me").then((r) => r.data),
   cancel: (id: number) => api.post<Booking>(`/bookings/${id}/cancel`).then((r) => r.data),
+  verify: (token: string) => api.get<TicketVerification>(`/bookings/verify/${encodeURIComponent(token)}`).then((r) => r.data),
 };
+
+export interface TicketVerification {
+  valid: boolean;
+  status: "confirmed" | "cancelled" | "invalid";
+  event_name: string | null;
+  event_starts_at: string | null;
+  tickets: number | null;
+}
 
 export const adminApi = {
   stats: () => api.get<AdminStats>("/admin/stats").then((r) => r.data),

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StrictInt
 
@@ -16,6 +16,7 @@ class BookingEvent(BaseModel):
     venue: str
     category: str
     starts_at: datetime
+    image_url: str | None
 
 
 class BookingOut(BaseModel):
@@ -29,3 +30,12 @@ class BookingOut(BaseModel):
     booked_at: datetime
     cancelled_at: datetime | None
     can_cancel: bool
+    verification_token: str
+
+
+class TicketVerificationOut(BaseModel):
+    valid: bool
+    status: Literal["confirmed", "cancelled", "invalid"]
+    event_name: str | None
+    event_starts_at: datetime | None
+    tickets: int | None

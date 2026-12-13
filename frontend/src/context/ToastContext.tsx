@@ -27,10 +27,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role="status"
-            className={`flex max-w-md items-center gap-2 rounded-xl border px-4 py-3 text-sm shadow-glow ${
+            className={`flex max-w-md items-center gap-2 rounded-xl border px-4 py-3 text-sm shadow-lg ${
               t.kind === "success"
-                ? "border-emerald-400/40 bg-navy-800 text-emerald-200"
-                : "border-red-400/40 bg-navy-800 text-red-200"
+                ? "border-green-200 bg-green-50 text-green-700"
+                : "border-red-200 bg-red-50 text-red-700"
             }`}
           >
             {t.kind === "success" ? <CheckCircle2 size={18} aria-hidden /> : <XCircle size={18} aria-hidden />}

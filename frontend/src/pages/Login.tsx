@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getErrorMessage } from "../api/client";
+import { AuthLayout } from "../components/AuthLayout";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -27,10 +28,10 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <h1 className="mb-2 text-3xl font-extrabold">Welcome back</h1>
-      <p className="mb-8 text-mute">Log in to book tickets and manage your bookings.</p>
-      <form onSubmit={submit} className="card space-y-5 p-6" noValidate>
+    <AuthLayout>
+      <h1 className="text-3xl font-extrabold sm:text-4xl">Welcome back</h1>
+      <p className="mt-3 text-gray-600">Log in to book tickets and manage your bookings.</p>
+      <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
         <div>
           <label htmlFor="email" className="label">Email</label>
           <input id="email" type="email" autoComplete="email" required className="input" value={email}
@@ -41,14 +42,14 @@ export default function Login() {
           <input id="password" type="password" autoComplete="current-password" required className="input" value={password}
                  onChange={(e) => setPassword(e.target.value)} />
         </div>
-        {error && <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</p>}
+        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <button type="submit" className="btn-primary w-full" disabled={busy || !email || !password}>
           {busy ? "Logging in..." : "Log in"}
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-mute">
-        New to EVENTRA? <Link to="/register" className="font-medium text-violet-300 hover:underline">Create an account</Link>
+      <p className="mt-6 text-center text-sm text-gray-600">
+        New to EVENTRA? <Link to="/register" className="font-medium text-gray-700 hover:underline">Create an account</Link>
       </p>
-    </div>
+    </AuthLayout>
   );
 }
