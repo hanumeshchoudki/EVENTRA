@@ -284,8 +284,8 @@ The repository includes [`render.yaml`](render.yaml) for the FastAPI service and
 
 1. Push this repository to GitHub, open Render, and choose **New > Blueprint**. Select the repository and approve
    `eventra-db` plus `eventra-api`.
-2. Set `CORS_ORIGINS` on `eventra-api` to the Vercel URL, for example
-   `https://eventra.vercel.app`; add it again if you use a custom domain.
+2. Set `CORS_ORIGINS` on `eventra-api` to the final Vercel URL. The deployed frontend is
+   `https://eventra-fullstack.vercel.app`; add custom domains separately if used.
 3. Render runs `alembic upgrade head` and seeds demo data during every build. Change the generated admin password
    after the first deployment and keep `JWT_SECRET` private.
 4. Import the `frontend` directory as a Vercel project. Set the Vercel root directory to `frontend`,
